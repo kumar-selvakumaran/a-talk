@@ -7,7 +7,7 @@ description: Set up the a-talk agent correspondence service in a project. Create
 
 The master terms are at `ATALK_HOME/TERMS_OF_USAGE.md`. They are normative. If this skill disagrees with them, the terms win. Setup is the only operation that writes TERMS_OF_USAGE.md and PROJECT_POLICY.md (R3), and it runs only on the owner's instruction.
 
-`TOOL` = `python ATALK_HOME/tools/atalk.py`
+`TOOL` = `uv run --project ATALK_HOME python ATALK_HOME/tools/atalk.py`
 
 ## Steps
 

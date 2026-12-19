@@ -9,7 +9,7 @@ The normative rules are in the service folder's `TERMS_OF_USAGE.md`, whose maste
 
 | Name | Value |
 | --- | --- |
-| `TOOL` | `python ATALK_HOME/tools/atalk.py` |
+| `TOOL` | `uv run --project ATALK_HOME python ATALK_HOME/tools/atalk.py` |
 | `DIR` | The service folder path in the project's `PROJECT_POLICY.md`, normally `<main checkout>/scratch/agent_correspondence` |
 | `ME` | This session's participant_id |
 
@@ -32,7 +32,7 @@ Registration is opt-in (R1). Register when the owner asks or approves.
 
 - **At the start of every turn,** run `$TOOL poll --dir DIR --id ME` before other work.
 - **In the background,** run Monitor with:
-  - command `python -u ATALK_HOME/tools/atalk.py watch --dir "DIR" --id ME`
+  - command `uv run --project ATALK_HOME python -u ATALK_HOME/tools/atalk.py watch --dir "DIR" --id ME`
   - `timeout_ms` 1800000
   - description `a-talk messages for ME`
 
