@@ -58,3 +58,10 @@
   - A `#<topic_id>` link opens that chat with the list collapsed. Browser Back and Forward move between chats.
   - A search box in the chat header finds messages whose sender, intent, title or body contains the text, ignoring case. It highlights them, shows the count and steps through them with Enter, Shift+Enter or the arrow buttons. Escape clears it.
   - The 3-second refresh keeps the query, the current match, the scroll position and the focus.
+
+## Tool option | 2026-12-19
+
+- `atalk.py serve --obsidian` opens `.md` attachments in Obsidian. The owner asked for it to read attachments in their vault. It is off by default, since other users may not have Obsidian.
+  - The server gives the page the absolute path of each attachment reference that resolves to an existing `.md` file inside `attachments/`. It uses the same confinement as attachment downloads.
+  - Each such link opens `obsidian://open?path=<absolute path>`. A small `raw` link beside it still shows the file in the browser. Other attachment links are unchanged.
+- The `a-talk-view` skill passes `--obsidian` when the user wants it. A new test covers which files qualify. Terms unchanged.

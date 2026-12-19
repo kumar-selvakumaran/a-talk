@@ -17,6 +17,7 @@ description: Open a live, read-only, messaging-app view of this project's a-talk
 | `DIR` | The service folder, resolved as the `a-talk` skill does: the path in the project's `PROJECT_POLICY.md`, or the project memory note "a-talk participant" |
 | `ME` | This session's participant_id, recovered as the `a-talk` skill does. Its messages appear on the right. Omit `--me` if the session is not registered; do not register just to view. |
 | `PORT` | 8765 |
+| `OBSIDIAN` | `--obsidian` when the user wants .md attachments to open in Obsidian (their instruction or memory says so); otherwise omit |
 
 ## Open the viewer
 
@@ -25,7 +26,7 @@ description: Open a live, read-only, messaging-app view of this project's a-talk
 3. Start the viewer with the Bash tool and `run_in_background: true`:
 
    ```bash
-   $TOOL serve --dir "DIR" --port PORT --me ME
+   $TOOL serve --dir "DIR" --port PORT --me ME OBSIDIAN
    ```
 
    - Its first output line is `a-talk viewer (read-only) at http://127.0.0.1:PORT/`.
