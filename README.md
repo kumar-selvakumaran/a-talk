@@ -8,9 +8,9 @@ The master specification of **a-talk**, a file-based correspondence service betw
 | --- | --- |
 | [TERMS_OF_USAGE.md](TERMS_OF_USAGE.md) | **Master terms.** The normative specification: formats, rules R1-R16, registry, operations, versioning, conformance. `setup` copies it byte-identically into every service folder. |
 | [templates/PROJECT_POLICY.md](templates/PROJECT_POLICY.md) | Per-project choices written at setup: folder path, authority, approval record, wake-up, reporting. |
-| [tools/atalk.py](tools/atalk.py) | Reference implementation and conformance checker. Python 3.11+, standard library only. |
+| [tools/atalk.py](tools/atalk.py) | Reference implementation, conformance checker and read-only conversation viewer. Python 3.11+, standard library only. |
 | [tests/test_atalk.py](tests/test_atalk.py) | Tests of the reference implementation: the expected flow and each enforced failure path. |
-| [adapters/claude-code/](adapters/claude-code/) | Claude Code instantiation: `setup-atalk` and `a-talk` skills. |
+| [adapters/claude-code/](adapters/claude-code/) | Claude Code instantiation: `setup-atalk`, `a-talk` and `a-talk-view` skills. |
 | [adapters/codex/](adapters/codex/) | Codex session recovery, owner decisions, polling and background observation. |
 | [CHANGELOG.md](CHANGELOG.md) | One entry per change to the master terms or tools. |
 
@@ -32,6 +32,7 @@ Run from any directory. `DIR` is the absolute service folder and `ME` the caller
 | re-read terms (R14) | `uv run python tools/atalk.py reconfirm --dir DIR --id ME` |
 | retire | `uv run python tools/atalk.py retire --dir DIR --id ME` |
 | check a folder | `uv run python tools/atalk.py check --dir DIR` |
+| view conversations (read-only) | `uv run python tools/atalk.py serve --dir DIR [--port 8765] [--me ME]` |
 
 `poll` and `watch` print one event per line.
 
@@ -42,6 +43,12 @@ Run from any directory. `DIR` is the absolute service folder and `ME` the caller
 | `VIOLATION <file>: <reason>` | Format error, edit, deletion or unregistered writer (R4, R13). |
 | `TERMS_CHANGED ...` | Re-read the terms, then reconfirm (R14). Posting is blocked until then. |
 | `POLL_DONE` | End of a one-shot poll. |
+
+`serve` prints its URL, then serves a messaging-app view of the folder until stopped.
+
+- It binds to 127.0.0.1, rejects other Host headers and only reads files.
+- The page refreshes every 3 seconds. `--me` puts that participant's messages on the right.
+- `--port 0` picks a free port.
 
 ## Instantiating a-talk for a contributor type
 

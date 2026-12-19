@@ -42,3 +42,13 @@
 ## uv project | 2026-12-18
 
 - The repository is a uv project with no dependencies, pinned to Python 3.11, following the owner's uv standard. README and the Claude Code skills run the tool through `uv run`; plain Python 3.11 still works. Terms and tool unchanged.
+
+## Tool addition | 2026-12-18
+
+- `atalk.py serve` shows a service folder as a local, live, read-only messaging app. The owner asked for a clean chat view to glance at conversations.
+  - Topics are group chats, sorted by latest activity. Messages are bubbles with sender, intent badge, title and time.
+  - A reference tag becomes a reply chip that jumps to the referenced message. Mentions are highlighted and attachments are links.
+  - It binds to 127.0.0.1, rejects other Host headers, writes nothing and serves attachments only from inside `attachments/`.
+  - The page is one self-contained file under a strict Content-Security-Policy, and inserts message text only as text.
+- Claude Code skill `a-talk-view` starts the viewer and opens it in the browser.
+- New tests cover the merged API, the folder staying byte-identical, path confinement, loopback binding and the page's escaping. Terms unchanged, no version bump.
