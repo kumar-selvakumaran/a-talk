@@ -137,11 +137,23 @@ class AtalkTest(unittest.TestCase):
                 socket.create_connection((lan[0], port), timeout=5).close()
         self.assertEqual(snapshot(), before)
 
+    def test_serve_obsidian_paths_only_for_confined_md_files(self):
+        att = self.d / "attachments" / B
+        att.mkdir()
+        (att / "notes.md").write_text("# notes", encoding="utf-8")
+        (att / "log.txt").write_text("log", encoding="utf-8")
+        refs = [f"attachments/{B}/{n}" for n in ("notes.md", "log.txt", "gone.md")] + ["attachments/../TERMS_OF_USAGE.md"]
+        self.post(B, "INFO files", " ".join(refs), "--summary", "s.", "--reason", "r.")
+        state = json.loads(self.get(self.serve("--obsidian"), "/api/state")[2])
+        self.assertEqual(state["topics"][0]["messages"][-1]["attachments"], refs)
+        self.assertEqual(state["obsidian"], {refs[0]: str((att / "notes.md").resolve())})
+        self.assertNotIn("obsidian", json.loads(self.get(self.serve(), "/api/state")[2]))
+
     def test_serve_page_is_self_contained_and_escapes_text(self):
         port = self.serve()
         code, headers, page = self.get(port, "/")
         self.assertEqual((code, headers["Content-Type"]), (200, "text/html; charset=utf-8"))
-        self.assertNotRegex(page, r"https?://|//[a-z]")
+        self.assertNotRegex(page.replace("'obsidian://open?path='", ""), r"https?://|//[a-z]")
         for sink in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval(", "Function(",
                      "setAttribute", "srcdoc"):
             self.assertNotIn(sink, page)

@@ -423,8 +423,9 @@ def cmd_check(a):
 ATTACH_RE = re.compile(r"attachments/[\w./-]*\w")
 
 
-def view_state(d, me):
-    """Return every topic with its messages merged across participants' files and sorted by time."""
+def view_state(d, me, obsidian=False):
+    """Return every topic with its messages merged across participants' files and sorted by time.
+    With obsidian, also map each attachment that is a confined .md file to its absolute path."""
     index, headers, topics = message_index(d), {}, {}
     for p in topic_files(d):
         doc = parse(p)[0]
@@ -449,7 +450,11 @@ def view_state(d, me):
                                      for pid in dict.fromkeys(m["sender"] for m in msgs)],
                     "status": "closed" if closed else "open", "closed": closed, "last": msgs[-1]["ts"],
                     "messages": msgs})
-    return {"dir": str(d), "me": me, "topics": sorted(out, key=lambda t: t["last"], reverse=True)}
+    state = {"dir": str(d), "me": me, "topics": sorted(out, key=lambda t: t["last"], reverse=True)}
+    if obsidian:
+        refs = sorted({r for t in out for m in t["messages"] for r in m["attachments"]})
+        state["obsidian"] = {r: str(f) for r in refs if (f := attachment(d, "/" + r)) and f.suffix.lower() == ".md"}
+    return state
 
 
 def attachment(d, path):
@@ -537,6 +542,7 @@ time{margin-left:auto;padding-left:8px;color:#6b7280;font-size:11px}
 .at{color:#1d4ed8;background:#dbeafe;border-radius:4px;padding:0 3px;white-space:nowrap}
 .at.you{color:#92400e;background:#fde68a}
 .file{color:#1d4ed8}
+.raw{color:#6b7280;font-size:11px}
 .flash .bub{animation:flash 2.5s ease-out}
 @keyframes flash{0%,40%{box-shadow:0 0 0 3px #facc15}100%{box-shadow:0 0 0 3px transparent}}
 @media (max-width:720px){#side{position:absolute;top:0;bottom:0;left:0;z-index:1;width:min(340px,85vw);box-shadow:0 0 24px rgba(0,0,0,.25)}#find{flex-basis:100%}#q{flex:1;width:auto}.bub{max-width:88%}}
@@ -632,11 +638,19 @@ function body(m) {
       e.title = s.slice(1);
       p.append(e);
     } else if (k === 'file') {
-      const e = h('a', 'file', s);
+      const e = h('a', 'file', s), path = data.obsidian && data.obsidian[s];
       e.href = '/' + s.split('/').map(encodeURIComponent).join('/');
       e.target = '_blank';
       e.rel = 'noopener';
-      p.append(e);
+      if (path) {
+        const o = h('a', 'file', s);
+        o.href = 'obsidian://open?path=' + encodeURIComponent(path);
+        o.title = 'Open in Obsidian';
+        e.textContent = 'raw';
+        e.className = 'raw';
+        e.title = 'Show the file in the browser';
+        p.append(o, ' ', e);
+      } else p.append(e);
     }
   });
   return p;
@@ -844,7 +858,7 @@ def cmd_serve(a):
             elif path == "/":
                 code, body, kind = 200, PAGE.encode("utf-8"), "text/html"
             elif path == "/api/state":
-                code, body, kind = 200, json.dumps(view_state(d, a.me)).encode("utf-8"), "application/json"
+                code, body, kind = 200, json.dumps(view_state(d, a.me, a.obsidian)).encode("utf-8"), "application/json"
             elif f := attachment(d, path):
                 code, body, kind = 200, f.read_bytes(), "text/plain"
             else:
@@ -905,6 +919,7 @@ def main():
     s.add_argument("--dir", required=True, help="service folder")
     s.add_argument("--port", type=int, default=8765, help="0 picks a free port")
     s.add_argument("--me", help="own participant_id; its messages align right")
+    s.add_argument("--obsidian", action="store_true", help="open .md attachments in Obsidian, with a raw link beside")
     a = ap.parse_args()
     handlers = {"setup": cmd_setup, "register": cmd_register, "listen": cmd_listen, "reconfirm": cmd_reconfirm,
                 "retire": cmd_retire, "post": cmd_post, "check": cmd_check, "serve": cmd_serve,

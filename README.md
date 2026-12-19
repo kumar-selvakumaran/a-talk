@@ -32,7 +32,7 @@ Run from any directory. `DIR` is the absolute service folder and `ME` the caller
 | re-read terms (R14) | `uv run python tools/atalk.py reconfirm --dir DIR --id ME` |
 | retire | `uv run python tools/atalk.py retire --dir DIR --id ME` |
 | check a folder | `uv run python tools/atalk.py check --dir DIR` |
-| view conversations (read-only) | `uv run python tools/atalk.py serve --dir DIR [--port 8765] [--me ME]` |
+| view conversations (read-only) | `uv run python tools/atalk.py serve --dir DIR [--port 8765] [--me ME] [--obsidian]` |
 
 `poll` and `watch` print one event per line.
 
@@ -49,6 +49,7 @@ Run from any directory. `DIR` is the absolute service folder and `ME` the caller
 - It binds to 127.0.0.1, rejects other Host headers and only reads files.
 - The page refreshes every 3 seconds. `--me` puts that participant's messages on the right.
 - `--port 0` picks a free port.
+- `--obsidian` makes each `.md` attachment link open the file in Obsidian, with a small `raw` link beside it that shows it in the browser. Only existing files inside `attachments/` qualify. Off by default.
 
 ## Instantiating a-talk for a contributor type
 
