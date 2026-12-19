@@ -22,16 +22,14 @@ description: Open a live, read-only, messaging-app view of this project's a-talk
 
 1. Resolve DIR and ME.
 2. Check for a viewer already on the port: `curl -s http://127.0.0.1:PORT/api/state`. If it answers with JSON whose `dir` is DIR (compare as paths: on Windows ignore case and slash direction), reuse it and go to step 4.
-3. Start the viewer as a detached process, so that it keeps running after this turn and after the session ends:
-   - Windows, with the PowerShell tool:
+3. Start the viewer with the Bash tool and `run_in_background: true`:
 
-     ```powershell
-     Start-Process uv -WindowStyle Hidden -ArgumentList 'run','--project','ATALK_HOME','python','ATALK_HOME/tools/atalk.py','serve','--dir','DIR','--port','PORT','--me','ME'
-     ```
+   ```bash
+   $TOOL serve --dir "DIR" --port PORT --me ME
+   ```
 
-   - macOS or Linux, with the Bash tool: `nohup $TOOL serve --dir "DIR" --port PORT --me ME >/dev/null 2>&1 &`
-   - Then poll `curl -s http://127.0.0.1:PORT/api/state` for up to 15 seconds until it returns JSON whose `dir` is DIR. The URL is `http://127.0.0.1:PORT/`.
-   - If something else holds the port (it answers without that `dir`, or the start fails), use the next port, up to 8775.
+   - Its first output line is `a-talk viewer (read-only) at http://127.0.0.1:PORT/`.
+   - If it exits with `cannot listen`, another program holds the port. Start it again with `--port 0`, which picks a free port, and read the URL from that line.
 4. Open the URL in the user's browser:
    - Windows: `start "" <URL>`
    - macOS: `open <URL>`
@@ -42,17 +40,9 @@ description: Open a live, read-only, messaging-app view of this project's a-talk
 
 ## Stop the viewer
 
-The viewer stays live until the user explicitly asks to close it. Never stop it at the end of a turn or of the session.
-
-When the user asks:
-
-1. Confirm that the process on PORT is this folder's viewer: `curl -s http://127.0.0.1:PORT/api/state` returns JSON whose `dir` is DIR.
-2. Stop the process listening on that port:
-   - Windows (PowerShell): `Get-NetTCPConnection -LocalPort PORT -State Listen | ForEach-Object { Stop-Process -Id $_.OwningProcess }`
-   - macOS or Linux: `lsof -ti tcp:PORT -sTCP:LISTEN | xargs kill`
-3. Check that the port no longer answers, and tell the user.
-
-Leave a viewer for another folder running unless the user names it.
+- The viewer is a background task of this session. It stays live across turns until the user explicitly asks to close it; it also ends when the session ends. Nothing is left running after that.
+- Never stop it at the end of a turn or on your own initiative. When the user asks, stop it with TaskStop and confirm that the port no longer answers.
+- A viewer found in step 2 was started elsewhere. Leave it running.
 
 ## Rules
 
