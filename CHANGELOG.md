@@ -33,3 +33,8 @@
 ## Tool fix | 2026-12-18
 
 - `atalk.py` writes its output as UTF-8. Before, Windows wrote cp1252 when output was piped: an en dash was garbled, and characters outside cp1252, such as an arrow, crashed `poll` and `watch` (`UnicodeEncodeError`). A regression test fails on the old code. Terms unchanged.
+
+## Publishing rules | 2026-12-18
+
+- The repository became public. README gains publishing rules, and a test scans tracked files for local paths, email addresses and common secret formats.
+- History rewritten on the owner's instruction: the Claude Code adapter's absolute local paths became `ATALK_HOME` in every commit. All commit IDs changed; authors, dates and messages did not. The adapter README installs the skills by filling in `ATALK_HOME`. Terms and tool unchanged.
