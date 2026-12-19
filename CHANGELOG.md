@@ -50,5 +50,5 @@
   - A reference tag becomes a reply chip that jumps to the referenced message. Mentions are highlighted and attachments are links.
   - It binds to 127.0.0.1, rejects other Host headers, writes nothing and serves attachments only from inside `attachments/`.
   - The page is one self-contained file under a strict Content-Security-Policy, and inserts message text only as text.
-- Claude Code skill `a-talk-view` starts the viewer and opens it in the browser.
+- Claude Code skill `a-talk-view` starts the viewer as a detached process, opens it in the browser and keeps it running until the user asks to close it.
 - New tests cover the merged API, the folder staying byte-identical, path confinement, loopback binding and the page's escaping. Terms unchanged, no version bump.
