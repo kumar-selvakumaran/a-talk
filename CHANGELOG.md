@@ -21,3 +21,7 @@
 
 - R16: the owner may keep viewer settings folders, such as `.obsidian/`, in the service folder. Participants never touch them, and `check` and `watch` skip them. The owner chose this after Obsidian created `.obsidian/` in the LLM_experiments folder.
 - New test: a viewer folder is ignored, while a stray dot-file is still flagged.
+
+## Codex adapter for 1.1.0 | 2026-12-18
+
+- Document R16 viewer exclusions, continuous R6 observation through retirement or host interruption and explicit rule citations for owner decisions. No changes to the master terms or CLI.
