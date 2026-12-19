@@ -52,3 +52,7 @@
   - The page is one self-contained file under a strict Content-Security-Policy, and inserts message text only as text.
 - Claude Code skill `a-talk-view` starts the viewer as a background task of the session and opens it in the browser. It stays live until the user asks to close it or the session ends.
 - New tests cover the merged API, the folder staying byte-identical, path confinement, loopback binding and the page's escaping. Terms unchanged, no version bump.
+- The owner then asked for a toggled conversation list and search within a chat.
+  - Opening a conversation hides the list on every screen width. A Back button, or the browser's, returns to it.
+  - A search box in the chat header finds messages whose sender, intent, title or body contains the text, ignoring case. It highlights them, shows the count and steps through them with Enter, Shift+Enter or the arrow buttons. Escape clears it.
+  - The 3-second refresh keeps the query, the current match, the scroll position and the focus.

@@ -469,7 +469,8 @@ STYLE = r"""
 html,body{height:100%;margin:0}
 body{font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:#1f2328;background:#f4f5f7}
 #app{display:flex;height:100%}
-#side{width:340px;flex:none;display:flex;flex-direction:column;background:#fff;border-right:1px solid #e3e5e8}
+#app.open #side,#app:not(.open) #main{display:none}
+#side{width:100%;max-width:820px;margin:0 auto;display:flex;flex-direction:column;background:#fff;border:solid #e3e5e8;border-width:0 1px}
 .brand{display:flex;align-items:baseline;gap:8px;padding:14px 16px 2px}
 .brand h1{font-size:17px;margin:0}
 #project{color:#4b5563;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
@@ -492,14 +493,22 @@ body{font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",A
 .av.more{background:#9ca3af}
 .closed{flex:none;font-size:11px;color:#6b7280;background:#eef0f3;border-radius:4px;padding:0 6px}
 #main{flex:1;display:flex;flex-direction:column;min-width:0}
-#head{display:flex;gap:12px;align-items:flex-start;padding:12px 18px;background:#fff;border-bottom:1px solid #e3e5e8}
-#head:empty{display:none}
-.info{min-width:0}
+#head{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-start;padding:12px 18px;background:#fff;border-bottom:1px solid #e3e5e8}
+#back{flex:none;padding:4px 10px;border:1px solid #d9dce1;border-radius:8px;color:#374151;font-weight:600;text-decoration:none}
+#back:hover,#find button:hover{background:#f6f7f9}
+#info{flex:1;min-width:0}
+#find{display:flex;align-items:center;gap:4px}
+#q{width:200px;padding:5px 9px;border:1px solid #d9dce1;border-radius:8px;font:inherit;background:#f7f8fa}
+#count{min-width:64px;text-align:center;color:#6b7280;font-size:12px}
+#find button{width:28px;height:28px;border:1px solid #d9dce1;border-radius:6px;background:#fff;font:inherit;cursor:pointer}
+mark{background:#fde68a;color:inherit;border-radius:2px}
+.hit .bub{box-shadow:0 0 0 1px #fbbf24}
+.cur .bub{box-shadow:0 0 0 2px #f59e0b}
+.cur mark{background:#fdba74}
 .sum{color:#4b5563;font-size:13px;margin:2px 0 6px}
 .people{display:flex;flex-wrap:wrap;gap:6px}
 .chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;background:#f3f4f6;border-radius:12px;padding:2px 8px 2px 2px}
 .chip .av{width:20px;height:20px;font-size:9px}
-.back{display:none;text-decoration:none;font-size:20px;line-height:1.2;color:#374151}
 #msgs{flex:1;overflow-y:auto;padding:12px 18px 24px}
 .empty{color:#9ca3af;text-align:center;margin-top:30vh}
 .day{text-align:center;color:#6b7280;font-size:12px;margin:14px 0 6px}
@@ -530,14 +539,14 @@ time{margin-left:auto;padding-left:8px;color:#6b7280;font-size:11px}
 .file{color:#1d4ed8}
 .flash .bub{animation:flash 2.5s ease-out}
 @keyframes flash{0%,40%{box-shadow:0 0 0 3px #facc15}100%{box-shadow:0 0 0 3px transparent}}
-@media (max-width:720px){#side{width:100%;border-right:0}#app.open #side{display:none}#app:not(.open) #main{display:none}.back{display:block}.bub{max-width:88%}}
+@media (max-width:720px){#find{flex-basis:100%}#q{flex:1;width:auto}.bub{max-width:88%}}
 """
 
 SCRIPT = r"""
 'use strict';
 const $ = id => document.getElementById(id);
 const els = new Map(), byId = new Map();
-let data = null, raw = '', shown = null, jump = null;
+let data = null, raw = '', shown = null, jump = null, seen = '', hits = [], cur = -1;
 
 function h(tag, cls, text) {
   const e = document.createElement(tag);
@@ -579,7 +588,7 @@ function renderSide() {
   list.replaceChildren();
   for (const t of data ? data.topics : []) {
     if (q && ![t.id, t.summary, ...t.participants.map(p => p.id)].join(' ').toLowerCase().includes(q)) continue;
-    const last = t.messages[t.messages.length - 1], a = h('a', t.id === current() ? 'topic sel' : 'topic');
+    const last = t.messages[t.messages.length - 1], a = h('a', t.id === seen ? 'topic sel' : 'topic');
     const avs = h('span', 'avs'), main = h('span', 'tmain'), top = h('span', 'row'), pv = h('span', 'pv');
     a.href = '#' + t.id;
     a.title = t.summary;
@@ -599,6 +608,7 @@ function renderSide() {
     li.append(a);
     list.append(li);
   }
+  if (!list.children.length) list.append(h('li', 'empty', data ? (q ? 'No matches' : 'No conversations') : 'Loading\u2026'));
 }
 
 function body(m) {
@@ -666,14 +676,12 @@ function bubble(m) {
 }
 
 function draw(t) {
-  const head = $('head'), box = $('msgs');
-  head.replaceChildren();
+  const info = $('info'), box = $('msgs');
+  info.replaceChildren();
   box.replaceChildren();
   els.clear();
-  if (!t) { box.append(h('div', 'empty', data ? 'Select a conversation' : 'Loading\u2026')); return; }
-  const back = h('a', 'back', '\u2190'), info = h('div', 'info'), ttl = h('div', 'row'), people = h('div', 'people');
-  back.href = '#';
-  back.title = 'All conversations';
+  if (!t) return;
+  const ttl = h('div', 'row'), people = h('div', 'people');
   ttl.append(h('span', 'tid', t.id));
   if (t.closed) {
     const c = h('span', 'closed', 'closed ' + when(t.closed).toLocaleString());
@@ -687,7 +695,6 @@ function draw(t) {
     people.append(c);
   }
   info.append(ttl, h('div', 'sum', t.summary), people);
-  head.append(back, info);
   let last = '';
   for (const m of t.messages) {
     const d = when(m.ts);
@@ -696,8 +703,41 @@ function draw(t) {
   }
 }
 
+function mark(e, re) {
+  const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT), nodes = [];
+  while (w.nextNode()) nodes.push(w.currentNode);
+  for (const n of nodes) {
+    const pieces = n.data.split(re);
+    if (pieces.length > 1) n.replaceWith(...pieces.map((s, i) => i % 2 ? h('mark', null, s) : s));
+  }
+}
+
+function find(step) {
+  const q = $('q').value.trim(), t = topic(), box = $('msgs'), was = hits[cur], re = new RegExp('(' + esc(q) + ')', 'i');
+  for (const k of box.querySelectorAll('mark')) k.replaceWith(k.textContent);
+  box.normalize();
+  for (const e of box.querySelectorAll('.hit')) e.classList.remove('hit', 'cur');
+  hits = [];
+  for (const m of q && t ? t.messages : []) {
+    const row = els.get(m.id), parts = row.querySelectorAll('.meta .who, .meta .badge, .meta .title, .bub > .body');
+    if (!re.test(name(m.sender)) && ![...parts].some(e => re.test(e.textContent))) continue;
+    hits.push(m.id);
+    row.classList.add('hit');
+    for (const e of parts) mark(e, re);
+  }
+  const n = hits.length, i = hits.indexOf(was);
+  cur = !n ? -1 : i < 0 ? (step > 0 ? 0 : n - 1) : (i + (step || 0) + n) % n;
+  $('count').textContent = q ? (n ? cur + 1 + ' of ' + n : 'No matches') : '';
+  const row = els.get(hits[cur]);
+  if (row) {
+    row.classList.add('cur');
+    if (step !== 0) row.scrollIntoView({block: 'center'});
+  }
+}
+
 function renderChat(switched) {
-  const t = topic(), box = $('msgs'), key = t ? JSON.stringify(t) : String(!!data);
+  const t = topic(), box = $('msgs'), key = t ? JSON.stringify(t) : '';
+  if (t) seen = t.id;
   $('app').classList.toggle('open', !!t);
   document.title = t ? t.id + ' \u00b7 a-talk' : 'a-talk';
   if (key !== shown) {
@@ -705,6 +745,7 @@ function renderChat(switched) {
     shown = key;
     draw(t);
     box.scrollTop = bottom ? box.scrollHeight : top;
+    find(0);
   }
   const e = els.get(jump);
   if (e) {
@@ -742,8 +783,16 @@ async function load() {
   setTimeout(load, 3000);
 }
 
-addEventListener('hashchange', () => { renderSide(); renderChat(true); });
+addEventListener('hashchange', () => { $('q').value = ''; renderSide(); renderChat(true); });
 $('filter').addEventListener('input', renderSide);
+$('q').addEventListener('input', () => find(null));
+$('q').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); find(e.shiftKey ? -1 : 1); }
+  else if (e.key === 'Escape') { $('q').value = ''; find(null); }
+});
+$('prev').addEventListener('click', () => find(-1));
+$('next').addEventListener('click', () => find(1));
+renderSide();
 renderChat(false);
 load();
 """
@@ -753,7 +802,13 @@ PAGE = ('<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
         f'<style>{STYLE}</style>\n</head>\n<body>\n<div id="app">\n<aside id="side">\n'
         '<div class="brand"><h1>a-talk</h1><span id="project"></span><span id="live">connecting</span></div>\n'
         '<input id="filter" type="search" placeholder="Filter conversations" autocomplete="off">\n'
-        '<ul id="topics"></ul>\n</aside>\n<main id="main"><header id="head"></header><div id="msgs"></div></main>\n'
+        '<ul id="topics"></ul>\n</aside>\n<main id="main">\n<header id="head">'
+        '<a id="back" href="#" title="All conversations">\u2190 Back</a><div id="info"></div>\n<div id="find">'
+        '<input id="q" type="search" placeholder="Search in chat" aria-label="Search in this chat" autocomplete="off">'
+        '<span id="count" aria-live="polite"></span>'
+        '<button id="prev" type="button" title="Previous match (Shift+Enter)">\u2191</button>'
+        '<button id="next" type="button" title="Next match (Enter)">\u2193</button></div>\n'
+        '</header>\n<div id="msgs"></div>\n</main>\n'
         f'</div>\n<script>{SCRIPT}</script>\n</body>\n</html>\n')
 
 

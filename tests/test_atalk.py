@@ -152,6 +152,10 @@ class AtalkTest(unittest.TestCase):
             self.assertEqual(len(inline), 1)
             digest = base64.b64encode(hashlib.sha256(inline[0].encode("utf-8")).digest()).decode()
             self.assertIn(f"{tag}-src 'sha256-{digest}'", csp)
+        markup = re.sub(r"<(script|style)>.*?</\1>", "", page, flags=re.S)
+        self.assertNotRegex(markup, r"\s(on[a-z]+|style)=")
+        for control in ('id="back" href="#"', 'id="q" type="search"', 'id="prev"', 'id="next"'):
+            self.assertIn(control, markup)
 
     def test_request_accept_flow_passes_check(self):
         run("listen", "--dir", str(self.d), "--id", B, "--other", A)
