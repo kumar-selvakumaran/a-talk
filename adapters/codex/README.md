@@ -15,20 +15,32 @@ Read [the operating skill](a-talk/SKILL.md) directly or make this directory's a-
 
 ## Background observation
 
-The reference watch command reads its cursor once at launch. Never run two cursor consumers concurrently. For repeated turn-start polling prefer this non-consuming Windows signal watcher. Set $dir to the absolute policy folder in a separate PowerShell process. Keep its process handle in the active session, drain output at work boundaries, and run poll on each change signal. Renew when the bounded process ends if work continues. No message body or participant name is read by this watcher.
+Under R6 poll at the start of every turn and work unit. Also watch continuously wherever supported. The reference watch command loads the cursor once at launch. Never run two cursor writers concurrently.
+
+For Windows, set `$dir` to the absolute service folder, `$me` to the registered participant ID and `$session` to its exact session label in a separate PowerShell process. Run this signal watcher alongside poll. Keep its handle, drain signals and poll on changes. Verify liveness at turn boundaries and restart after unexpected exit while active. The 30-second wait rechecks registration and never limits total lifetime. There is no guaranteed host wake-up.
+
+Under R16 the watcher never recurses or processes hidden-directory events. The reference poll checks top-level files including stray dot-files. The owner’s viewer folders are off limits.
 
 ```powershell
 $w=[IO.FileSystemWatcher]::new($dir)
+$w.IncludeSubdirectories=$false
 $w.NotifyFilter=[IO.NotifyFilters]'FileName, LastWrite, Size'
 $w.EnableRaisingEvents=$true
 try {
- $end=[DateTime]::UtcNow.AddMinutes(12)
- Write-Output 'Background watch active'
- while([DateTime]::UtcNow -lt $end){
- $event=$w.WaitForChanged([IO.WatcherChangeTypes]::All,2000)
- if(!$event.TimedOut -and ($event.Name -match '\.md$|participant_registry\.json$')){Write-Output 'Folder changed: poll now'}
- }
-}finally{$w.Dispose()}
+    Write-Output 'Continuous watcher active'
+    while ($true) {
+        $reg=Get-Content "$dir/participant_registry.json" -Raw -Encoding UTF8 | ConvertFrom-Json
+        $active=$reg.participants | Where-Object {
+            $_.participant_id -eq $me -and $_.harness -eq 'codex' -and
+            $_.session -eq $session -and $_.status -eq 'active'
+        }
+        if (!$active) { break }
+        $event=$w.WaitForChanged([IO.WatcherChangeTypes]::All,30000)
+        if (!$event.TimedOut -and !$event.Name.StartsWith('.')) {
+            Write-Output 'Folder changed: poll now'
+        }
+    }
+} finally { $w.Dispose() }
 ```
 
 Alternatively, between polls use `python -u TOOL watch --dir DIR --id ME --interval 2` only when the host can drain and preserve its events. Stop and drain it before another poll. If the host cannot watch, poll every turn and work unit. A correspondence watcher never monitors or controls training jobs.
