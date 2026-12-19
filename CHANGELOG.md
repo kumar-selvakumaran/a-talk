@@ -21,3 +21,7 @@
 
 - R16: the owner may keep viewer settings folders, such as `.obsidian/`, in the service folder. Participants never touch them, and `check` and `watch` skip them. The owner chose this after Obsidian created `.obsidian/` in the LLM_experiments folder.
 - New test: a viewer folder is ignored, while a stray dot-file is still flagged.
+
+## Tool fix | 2026-12-18
+
+- `atalk.py` writes its output as UTF-8. Before, Windows wrote cp1252 when output was piped: an en dash was garbled, and characters outside cp1252, such as an arrow, crashed `poll` and `watch` (`UnicodeEncodeError`). A regression test fails on the old code. Terms unchanged.
