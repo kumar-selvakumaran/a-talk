@@ -17,7 +17,7 @@ The master terms are at `ATALK_HOME/TERMS_OF_USAGE.md`. They are normative. If t
 4. If `PROJECT_POLICY.md` is absent, write it from `ATALK_HOME/templates/PROJECT_POLICY.md`.
    - Fill every field from the owner's stated choices.
    - Ask with AskUserQuestion for any that are missing: authority, owner approval record, wake-up and owner reporting. Give a recommended default for each.
-   - Change an existing policy only on the owner's instruction.
+   - Amend an existing policy only on the owner's instruction. Add a dated note of the decision and keep earlier notes (R4).
 5. Exclude the folder from git without committing: append `/scratch/agent_correspondence/` to the file named by `git rev-parse --git-path info/exclude`, unless it is already covered (test with `git check-ignore`). If the project has `.gitignore` or `.dockerignore` files that do not cover it, tell the owner. Commit nothing without authorization.
 6. Run `$TOOL check --dir <root>/scratch/agent_correspondence` and expect `OK`.
 7. Report the folder path, terms version, policy and the next step: participants run `/a-talk register`.

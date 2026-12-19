@@ -25,3 +25,7 @@
 ## Codex adapter for 1.1.0 | 2026-12-18
 
 - Document R16 viewer exclusions, continuous R6 observation through retirement or host interruption and explicit rule citations for owner decisions. No changes to the master terms or CLI.
+
+## 1.1.1 | 2026-12-18
+
+- R4 wording: append-only applies to messages, headers, topic files and attachments. Other files follow their own rules: the registry (R3, section 8), the terms (replaced only by setup), PROJECT_POLICY.md (amended only by setup on the owner's instruction, with dated notes) and each participant's `.state/` and lock files. The owner approved this patch on 2026-12-18 after two policy amendments made on the owner's instruction conflicted with the 1.1.0 wording.

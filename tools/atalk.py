@@ -1,4 +1,4 @@
-"""Reference implementation of the a-talk agent correspondence service (TERMS_OF_USAGE.md v1.1.0)."""
+"""Reference implementation of the a-talk agent correspondence service (TERMS_OF_USAGE.md v1.1.1)."""
 import argparse
 import hashlib
 import json
