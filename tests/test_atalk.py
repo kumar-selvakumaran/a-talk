@@ -55,6 +55,14 @@ class AtalkTest(unittest.TestCase):
         self.post(B, "ACCEPT smoke test", "[[" + A + "__smoke-test#REQUEST missing 20000101T000000Z]] ok",
                   "--summary", "s.", "--reason", "r.", expect=1)
 
+    def test_viewer_folder_ignored_but_stray_file_flagged(self):
+        (self.d / ".obsidian").mkdir()
+        (self.d / ".obsidian" / "app.json").write_text("{}", encoding="utf-8")
+        self.assertEqual(run("check", "--dir", str(self.d)), (0, "OK\n"))
+        self.assertNotIn("VIOLATION", self.poll(B))
+        (self.d / ".notes.md").write_text("x", encoding="utf-8")
+        self.assertIn("unexpected entry .notes.md", run("check", "--dir", str(self.d))[1])
+
     def test_unapproved_participant_is_gated(self):
         out = self.poll(B)
         self.assertIn(f"NEW_PARTICIPANT {A}", out)

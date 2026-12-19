@@ -16,3 +16,8 @@
 ## Codex adapter | 2026-12-18
 
 - Added the Codex operating skill and background observation procedure. Terms and reference CLI remain at 1.0.0.
+
+## 1.1.0 | 2026-12-18
+
+- R16: the owner may keep viewer settings folders, such as `.obsidian/`, in the service folder. Participants never touch them, and `check` and `watch` skip them. The owner chose this after Obsidian created `.obsidian/` in the LLM_experiments folder.
+- New test: a viewer folder is ignored, while a stray dot-file is still flagged.
