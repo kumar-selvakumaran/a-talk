@@ -154,7 +154,7 @@ class AtalkTest(unittest.TestCase):
             self.assertIn(f"{tag}-src 'sha256-{digest}'", csp)
         markup = re.sub(r"<(script|style)>.*?</\1>", "", page, flags=re.S)
         self.assertNotRegex(markup, r"\s(on[a-z]+|style)=")
-        for control in ('id="back" href="#"', 'id="q" type="search"', 'id="prev"', 'id="next"'):
+        for control in ('id="back" type="button"', 'id="q" type="search"', 'id="prev"', 'id="next"'):
             self.assertIn(control, markup)
 
     def test_request_accept_flow_passes_check(self):

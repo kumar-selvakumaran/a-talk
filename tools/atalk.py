@@ -468,9 +468,9 @@ STYLE = r"""
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:#1f2328;background:#f4f5f7}
-#app{display:flex;height:100%}
-#app.open #side,#app:not(.open) #main{display:none}
-#side{width:100%;max-width:820px;margin:0 auto;display:flex;flex-direction:column;background:#fff;border:solid #e3e5e8;border-width:0 1px}
+#app{display:flex;height:100%;position:relative}
+#app:not(.list) #side,#app.list #back,#app:not(.open) #head{display:none}
+#side{width:340px;flex:none;display:flex;flex-direction:column;background:#fff;border-right:1px solid #e3e5e8}
 .brand{display:flex;align-items:baseline;gap:8px;padding:14px 16px 2px}
 .brand h1{font-size:17px;margin:0}
 #project{color:#4b5563;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
@@ -494,7 +494,7 @@ body{font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",A
 .closed{flex:none;font-size:11px;color:#6b7280;background:#eef0f3;border-radius:4px;padding:0 6px}
 #main{flex:1;display:flex;flex-direction:column;min-width:0}
 #head{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-start;padding:12px 18px;background:#fff;border-bottom:1px solid #e3e5e8}
-#back{flex:none;padding:4px 10px;border:1px solid #d9dce1;border-radius:8px;color:#374151;font-weight:600;text-decoration:none}
+#back{flex:none;padding:4px 10px;border:1px solid #d9dce1;border-radius:8px;background:#fff;color:#374151;font:inherit;font-weight:600;cursor:pointer}
 #back:hover,#find button:hover{background:#f6f7f9}
 #info{flex:1;min-width:0}
 #find{display:flex;align-items:center;gap:4px}
@@ -539,14 +539,14 @@ time{margin-left:auto;padding-left:8px;color:#6b7280;font-size:11px}
 .file{color:#1d4ed8}
 .flash .bub{animation:flash 2.5s ease-out}
 @keyframes flash{0%,40%{box-shadow:0 0 0 3px #facc15}100%{box-shadow:0 0 0 3px transparent}}
-@media (max-width:720px){#find{flex-basis:100%}#q{flex:1;width:auto}.bub{max-width:88%}}
+@media (max-width:720px){#side{position:absolute;top:0;bottom:0;left:0;z-index:1;width:min(340px,85vw);box-shadow:0 0 24px rgba(0,0,0,.25)}#find{flex-basis:100%}#q{flex:1;width:auto}.bub{max-width:88%}}
 """
 
 SCRIPT = r"""
 'use strict';
 const $ = id => document.getElementById(id);
 const els = new Map(), byId = new Map();
-let data = null, raw = '', shown = null, jump = null, seen = '', hits = [], cur = -1;
+let data = null, raw = '', shown = null, jump = null, panel = !location.hash.slice(1), hits = [], cur = -1;
 
 function h(tag, cls, text) {
   const e = document.createElement(tag);
@@ -588,7 +588,7 @@ function renderSide() {
   list.replaceChildren();
   for (const t of data ? data.topics : []) {
     if (q && ![t.id, t.summary, ...t.participants.map(p => p.id)].join(' ').toLowerCase().includes(q)) continue;
-    const last = t.messages[t.messages.length - 1], a = h('a', t.id === seen ? 'topic sel' : 'topic');
+    const last = t.messages[t.messages.length - 1], a = h('a', t.id === current() ? 'topic sel' : 'topic');
     const avs = h('span', 'avs'), main = h('span', 'tmain'), top = h('span', 'row'), pv = h('span', 'pv');
     a.href = '#' + t.id;
     a.title = t.summary;
@@ -608,7 +608,7 @@ function renderSide() {
     li.append(a);
     list.append(li);
   }
-  if (!list.children.length) list.append(h('li', 'empty', data ? (q ? 'No matches' : 'No conversations') : 'Loading\u2026'));
+  if (data && !list.children.length) list.append(h('li', 'empty', q ? 'No matches' : 'No conversations'));
 }
 
 function body(m) {
@@ -680,7 +680,7 @@ function draw(t) {
   info.replaceChildren();
   box.replaceChildren();
   els.clear();
-  if (!t) return;
+  if (!t) { box.append(h('div', 'empty', data ? 'Select a conversation' : 'Loading\u2026')); return; }
   const ttl = h('div', 'row'), people = h('div', 'people');
   ttl.append(h('span', 'tid', t.id));
   if (t.closed) {
@@ -736,17 +736,17 @@ function find(step) {
 }
 
 function renderChat(switched) {
-  const t = topic(), box = $('msgs'), key = t ? JSON.stringify(t) : '';
-  if (t) seen = t.id;
-  $('app').classList.toggle('open', !!t);
+  const t = topic(), box = $('msgs'), app = $('app'), was = app.className, key = t ? JSON.stringify(t) : String(!!data);
+  const bottom = switched || box.scrollHeight - box.scrollTop - box.clientHeight < 40, top = box.scrollTop, redraw = key !== shown;
+  app.classList.toggle('open', !!t);
+  app.classList.toggle('list', panel || (!!data && !t));
   document.title = t ? t.id + ' \u00b7 a-talk' : 'a-talk';
-  if (key !== shown) {
-    const bottom = switched || box.scrollHeight - box.scrollTop - box.clientHeight < 40, top = box.scrollTop;
+  if (redraw) {
     shown = key;
     draw(t);
-    box.scrollTop = bottom ? box.scrollHeight : top;
     find(0);
   }
+  if (redraw || app.className !== was) box.scrollTop = bottom ? box.scrollHeight : top;
   const e = els.get(jump);
   if (e) {
     jump = null;
@@ -785,6 +785,13 @@ async function load() {
 
 addEventListener('hashchange', () => { $('q').value = ''; renderSide(); renderChat(true); });
 $('filter').addEventListener('input', renderSide);
+$('back').addEventListener('click', () => { panel = true; renderChat(false); });
+$('topics').addEventListener('click', e => {
+  const a = e.target.closest('a');
+  if (!a) return;
+  panel = false;
+  if (a.hash === location.hash) renderChat(false);
+});
 $('q').addEventListener('input', () => find(null));
 $('q').addEventListener('keydown', e => {
   if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); find(e.shiftKey ? -1 : 1); }
@@ -792,7 +799,6 @@ $('q').addEventListener('keydown', e => {
 });
 $('prev').addEventListener('click', () => find(-1));
 $('next').addEventListener('click', () => find(1));
-renderSide();
 renderChat(false);
 load();
 """
@@ -803,7 +809,8 @@ PAGE = ('<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
         '<div class="brand"><h1>a-talk</h1><span id="project"></span><span id="live">connecting</span></div>\n'
         '<input id="filter" type="search" placeholder="Filter conversations" autocomplete="off">\n'
         '<ul id="topics"></ul>\n</aside>\n<main id="main">\n<header id="head">'
-        '<a id="back" href="#" title="All conversations">\u2190 Back</a><div id="info"></div>\n<div id="find">'
+        '<button id="back" type="button" title="Show conversations">\u2039 Chats</button><div id="info"></div>\n'
+        '<div id="find">'
         '<input id="q" type="search" placeholder="Search in chat" aria-label="Search in this chat" autocomplete="off">'
         '<span id="count" aria-live="polite"></span>'
         '<button id="prev" type="button" title="Previous match (Shift+Enter)">\u2191</button>'
