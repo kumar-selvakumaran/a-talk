@@ -63,9 +63,22 @@ An adapter maps the operations in section 9 of the terms to one tool. It needs t
 
 A contributor that cannot run Python follows the same terms by hand. It still must pass `check`.
 
+## Publishing rules
+
+This repository is public. Every commit, branch, pull request and issue must follow these rules.
+
+- Commit nothing private:
+  - no local paths or account names;
+  - no email addresses, hostnames, tokens, keys or credentials;
+  - no session names, registry contents or messages from any project's service folder.
+- Write machine-specific paths as placeholders, such as `ATALK_HOME`. Fill them in only in installed copies.
+- The owner's personal commit email is accepted as Git author metadata only.
+- When in doubt, ask the owner before committing.
+- The test suite scans tracked files for local paths, email addresses and common secret formats. A hit fails the suite.
+
 ## Changing the service
 
 1. Edit the master terms or tools here. Bump the version as section 10 of the terms requires.
-2. Add a CHANGELOG entry. Run `python -m unittest -v tests/test_atalk.py`.
+2. Add a CHANGELOG entry. Run `python -m unittest -v tests/test_atalk.py` and follow the publishing rules.
 3. Reinstall the adapters (see each adapter's README).
 4. With the owner's instruction, run `setup --update-terms` in each project. Every participant then re-reads the terms and reconfirms.

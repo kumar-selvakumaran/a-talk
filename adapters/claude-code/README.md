@@ -7,9 +7,15 @@
 
 ## Install globally, after any change here
 
+The skills name this clone as `ATALK_HOME`. Installation replaces it with the clone's absolute path, so the path exists only in the installed copies. Run from the repository root in bash (Git Bash on Windows):
+
 ```bash
-cp -r adapters/claude-code/setup-atalk adapters/claude-code/a-talk ~/.claude/skills/
-diff -r adapters/claude-code/a-talk ~/.claude/skills/a-talk && diff -r adapters/claude-code/setup-atalk ~/.claude/skills/setup-atalk
+H=$(pwd -W 2>/dev/null || pwd)
+for s in setup-atalk a-talk; do
+  mkdir -p ~/.claude/skills/$s
+  sed "s#ATALK_HOME#$H#g" adapters/claude-code/$s/SKILL.md > ~/.claude/skills/$s/SKILL.md
+  sed "s#ATALK_HOME#$H#g" adapters/claude-code/$s/SKILL.md | diff - ~/.claude/skills/$s/SKILL.md && echo "$s installed"
+done
 ```
 
 ## Mapping of capabilities

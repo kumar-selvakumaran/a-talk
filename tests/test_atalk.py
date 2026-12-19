@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -103,6 +104,19 @@ class AtalkTest(unittest.TestCase):
         self.post(A, "INFO resumed", "Terms reconfirmed.")
         self.assertEqual(json.loads((self.d / "participant_registry.json").read_text())["participants"][0]["status"],
                          "active")
+
+
+class PublicRepoTest(unittest.TestCase):
+    PRIVATE = re.compile(r"[A-Za-z]:[/\\]Users[/\\]|/(?:home|Users)/[a-z]|[\w.+-]+@[\w-]+\.[a-z]{2,}"
+                         r"|gh[p]_|github_pa[t]_|sk-[A-Za-z0-9]{20}|AKI[A][0-9A-Z]{16}|PRIVATE[ ]KEY")
+
+    def test_tracked_files_hold_no_private_data(self):
+        root = TOOL.parent.parent
+        files = subprocess.run(["git", "ls-files"], cwd=root, capture_output=True, text=True, check=True).stdout.split()
+        hits = [f"{f}:{n}" for f in files
+                for n, line in enumerate((root / f).read_text(encoding="utf-8").splitlines(), 1)
+                if self.PRIVATE.search(line)]
+        self.assertEqual(hits, [])
 
 
 if __name__ == "__main__":
