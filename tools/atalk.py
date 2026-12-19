@@ -1,4 +1,4 @@
-"""Reference implementation of the a-talk agent correspondence service (TERMS_OF_USAGE.md v1.0.0)."""
+"""Reference implementation of the a-talk agent correspondence service (TERMS_OF_USAGE.md v1.1.0)."""
 import argparse
 import hashlib
 import json
@@ -106,6 +106,10 @@ def message_errors(title, ts, body, prev_ts):
 def header_errors(summary, reason):
     return [f"{name} must have 1-30 words" for name, text in (("summary", summary), ("reason for joining", reason))
             if not 1 <= count_words(text) <= 30]
+
+
+def is_viewer(p):
+    return p.is_dir() and p.name.startswith(".") and p.name != ".state"
 
 
 def topic_files(d):
@@ -299,7 +303,7 @@ def scan(d, pid, cursor, shown):
         events.append("TERMS_CHANGED re-read TERMS_OF_USAGE.md in full, then run 'reconfirm'")
     for p in sorted(d.iterdir()):
         m = FILE_RE.match(p.name)
-        if p.name in FIXED:
+        if p.name in FIXED or is_viewer(p):
             continue
         if not m:
             events.append(f"VIOLATION {p.name}: not a topic file name")
@@ -385,7 +389,7 @@ def cmd_check(a):
             if p["terms_sha256"] != terms_hash:
                 errs.append(f"registry {pid}: terms hash is stale; the participant must re-read and reconfirm")
     for p in d.iterdir():
-        if p.name not in FIXED and not FILE_RE.match(p.name):
+        if p.name not in FIXED and not FILE_RE.match(p.name) and not is_viewer(p):
             errs.append(f"unexpected entry {p.name}")
     if (d / "attachments").exists():
         errs += [f"attachments/{p.name}: not a registered participant" for p in (d / "attachments").iterdir()
