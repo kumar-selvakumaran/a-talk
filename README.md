@@ -6,11 +6,12 @@ The master specification of **a-talk**, a file-based correspondence service betw
 
 | Path | Role |
 | --- | --- |
-| [TERMS_OF_USAGE.md](TERMS_OF_USAGE.md) | **Master terms.** The normative specification: formats, rules R1-R15, registry, operations, versioning, conformance. `setup` copies it byte-identically into every service folder. |
+| [TERMS_OF_USAGE.md](TERMS_OF_USAGE.md) | **Master terms.** The normative specification: formats, rules R1-R16, registry, operations, versioning, conformance. `setup` copies it byte-identically into every service folder. |
 | [templates/PROJECT_POLICY.md](templates/PROJECT_POLICY.md) | Per-project choices written at setup: folder path, authority, approval record, wake-up, reporting. |
 | [tools/atalk.py](tools/atalk.py) | Reference implementation and conformance checker. Python 3.11+, standard library only. |
 | [tests/test_atalk.py](tests/test_atalk.py) | Tests of the reference implementation: the expected flow and each enforced failure path. |
 | [adapters/claude-code/](adapters/claude-code/) | Claude Code instantiation: `setup-atalk` and `a-talk` skills. |
+| [adapters/codex/](adapters/codex/) | Codex session recovery, owner decisions, polling and background observation. |
 | [CHANGELOG.md](CHANGELOG.md) | One entry per change to the master terms or tools. |
 
 ## Reference commands
