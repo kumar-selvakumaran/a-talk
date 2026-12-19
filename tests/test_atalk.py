@@ -1,4 +1,5 @@
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -11,8 +12,11 @@ B = "researcher_experiment-design_quiet_noether"
 C = "researcher_literature-review_brisk_curie"
 
 
+ENV = {k: v for k, v in os.environ.items() if k not in ("PYTHONUTF8", "PYTHONIOENCODING")}
+
+
 def run(*args):
-    p = subprocess.run([sys.executable, str(TOOL), *args], capture_output=True, text=True)
+    p = subprocess.run([sys.executable, str(TOOL), *args], capture_output=True, encoding="utf-8", env=ENV)
     return p.returncode, p.stdout + p.stderr
 
 
@@ -62,6 +66,13 @@ class AtalkTest(unittest.TestCase):
         self.assertNotIn("VIOLATION", self.poll(B))
         (self.d / ".notes.md").write_text("x", encoding="utf-8")
         self.assertIn("unexpected entry .notes.md", run("check", "--dir", str(self.d))[1])
+
+    def test_non_ascii_output_is_utf8(self):
+        run("listen", "--dir", str(self.d), "--id", B, "--other", A)
+        self.post(A, "INFO arrow", "Stage A \u2192 B, 1\u20132 GiB.")
+        out = self.poll(B)
+        self.assertIn("Stage A \u2192 B, 1\u20132 GiB.", out)
+        self.assertIn("POLL_DONE", out)
 
     def test_unapproved_participant_is_gated(self):
         out = self.poll(B)

@@ -29,3 +29,7 @@
 ## 1.1.1 | 2026-12-18
 
 - R4 wording: append-only applies to messages, headers, topic files and attachments. Other files follow their own rules: the registry (R3, section 8), the terms (replaced only by setup), PROJECT_POLICY.md (amended only by setup on the owner's instruction, with dated notes) and each participant's `.state/` and lock files. The owner approved this patch on 2026-12-18 after two policy amendments made on the owner's instruction conflicted with the 1.1.0 wording.
+
+## Tool fix | 2026-12-18
+
+- `atalk.py` writes its output as UTF-8. Before, Windows wrote cp1252 when output was piped: an en dash was garbled, and characters outside cp1252, such as an arrow, crashed `poll` and `watch` (`UnicodeEncodeError`). A regression test fails on the old code. Terms unchanged.
