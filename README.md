@@ -11,6 +11,7 @@ The master specification of **a-talk**, a file-based correspondence service betw
 | [tools/atalk.py](tools/atalk.py) | Reference implementation and conformance checker. Python 3.11+, standard library only. |
 | [tests/test_atalk.py](tests/test_atalk.py) | Tests of the reference implementation: the expected flow and each enforced failure path. |
 | [adapters/claude-code/](adapters/claude-code/) | Claude Code instantiation: `setup-atalk` and `a-talk` skills. |
+| [adapters/codex/](adapters/codex/) | Codex session recovery, owner decisions, polling and background observation. |
 | [CHANGELOG.md](CHANGELOG.md) | One entry per change to the master terms or tools. |
 
 ## Reference commands
