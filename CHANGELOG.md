@@ -38,3 +38,7 @@
 
 - The repository became public. README gains publishing rules, and a test scans tracked files for local paths, email addresses and common secret formats.
 - History rewritten on the owner's instruction: the Claude Code adapter's absolute local paths became `ATALK_HOME` in every commit. All commit IDs changed; authors, dates and messages did not. The adapter README installs the skills by filling in `ATALK_HOME`. Terms and tool unchanged.
+
+## uv project | 2026-12-18
+
+- The repository is a uv project with no dependencies, pinned to Python 3.11, following the owner's uv standard. README and the Claude Code skills run the tool through `uv run`; plain Python 3.11 still works. Terms and tool unchanged.

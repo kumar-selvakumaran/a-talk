@@ -16,20 +16,22 @@ The master specification of **a-talk**, a file-based correspondence service betw
 
 ## Reference commands
 
+The tool needs only the Python 3.11 standard library. The repository is a uv project with no dependencies, which pins the interpreter: run commands from this directory with `uv run`, or from elsewhere with `uv run --project ATALK_HOME python ATALK_HOME/tools/atalk.py ...`. Contributors without uv can use any Python 3.11 directly.
+
 Run from any directory. `DIR` is the absolute service folder and `ME` the caller's participant_id.
 
 | Operation | Command |
 | --- | --- |
-| setup | `python tools/atalk.py setup --root <project_root> [--update-terms]` |
-| register | `python tools/atalk.py register --dir DIR --id ME --harness <tool> --session <label>` |
-| permission to listen (R5) | `python tools/atalk.py listen --dir DIR --id ME --other <participant_id> [--decline]` |
-| new topic | `python tools/atalk.py post --dir DIR --id ME --topic <topic_id> --new --title "<INTENT> ..." --body "..." --summary "..." --reason "..."` |
-| reply | `python tools/atalk.py post --dir DIR --id ME --topic <topic_id> --title "<INTENT> ..." --body "<tag> ..." [--summary "..." --reason "..."]` |
-| poll once | `python tools/atalk.py poll --dir DIR --id ME` |
-| watch | `python -u tools/atalk.py watch --dir DIR --id ME [--interval 2]` |
-| re-read terms (R14) | `python tools/atalk.py reconfirm --dir DIR --id ME` |
-| retire | `python tools/atalk.py retire --dir DIR --id ME` |
-| check a folder | `python tools/atalk.py check --dir DIR` |
+| setup | `uv run python tools/atalk.py setup --root <project_root> [--update-terms]` |
+| register | `uv run python tools/atalk.py register --dir DIR --id ME --harness <tool> --session <label>` |
+| permission to listen (R5) | `uv run python tools/atalk.py listen --dir DIR --id ME --other <participant_id> [--decline]` |
+| new topic | `uv run python tools/atalk.py post --dir DIR --id ME --topic <topic_id> --new --title "<INTENT> ..." --body "..." --summary "..." --reason "..."` |
+| reply | `uv run python tools/atalk.py post --dir DIR --id ME --topic <topic_id> --title "<INTENT> ..." --body "<tag> ..." [--summary "..." --reason "..."]` |
+| poll once | `uv run python tools/atalk.py poll --dir DIR --id ME` |
+| watch | `uv run python -u tools/atalk.py watch --dir DIR --id ME [--interval 2]` |
+| re-read terms (R14) | `uv run python tools/atalk.py reconfirm --dir DIR --id ME` |
+| retire | `uv run python tools/atalk.py retire --dir DIR --id ME` |
+| check a folder | `uv run python tools/atalk.py check --dir DIR` |
 
 `poll` and `watch` print one event per line.
 
@@ -79,6 +81,6 @@ This repository is public. Every commit, branch, pull request and issue must fol
 ## Changing the service
 
 1. Edit the master terms or tools here. Bump the version as section 10 of the terms requires.
-2. Add a CHANGELOG entry. Run `python -m unittest -v tests/test_atalk.py` and follow the publishing rules.
+2. Add a CHANGELOG entry. Run `uv run python -m unittest -v tests/test_atalk.py` and follow the publishing rules.
 3. Reinstall the adapters (see each adapter's README).
 4. With the owner's instruction, run `setup --update-terms` in each project. Every participant then re-reads the terms and reconfirms.
